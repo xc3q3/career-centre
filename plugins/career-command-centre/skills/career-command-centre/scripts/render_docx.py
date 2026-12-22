@@ -126,7 +126,10 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("docx")
     parser.add_argument("--output-dir", required=True)
-    parser.add_argument("--expected-pages", type=int, required=True)
+    length = parser.add_mutually_exclusive_group(required=True)
+    length.add_argument("--expected-pages", type=int)
+    length.add_argument("--base-cv", action="store_true", help="No fixed page count")
+    length.add_argument("--max-pages", type=int, help="Explicit CV base limit")
     parser.add_argument("--min-first-page-fill", type=float)
     parser.add_argument("--min-last-page-fill", type=float)
     parser.add_argument("--keep-pdf", action="store_true")
@@ -247,7 +250,9 @@ def main() -> int:
     last_fill = float(pages[-1]["body_fill_ratio"]) if pages else 0.0
     reasons: list[str] = []
     warnings: list[str] = []
-    if count != args.expected_pages:
+    if args.max_pages is not None and count > args.max_pages:
+        reasons.append(f"Maximum {args.max_pages} pages, got {count}.")
+    if args.expected_pages is not None and count != args.expected_pages:
         reasons.append(f"Expected {args.expected_pages} page(s); got {count}.")
     if minimum_first_fill is not None and first_fill < minimum_first_fill:
         reasons.append(f"First-page fill {first_fill:.0%} is below {minimum_first_fill:.0%}.")
@@ -262,6 +267,7 @@ def main() -> int:
         "pdf": pdf.name if args.keep_pdf else None,
         "page_count": count,
         "expected_pages": args.expected_pages,
+        "max_pages": args.max_pages,
         "first_page_fill_ratio": first_fill,
         "last_page_fill_ratio": last_fill,
         "minimum_first_page_fill": minimum_first_fill,

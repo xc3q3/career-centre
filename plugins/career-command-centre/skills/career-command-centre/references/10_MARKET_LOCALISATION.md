@@ -33,6 +33,14 @@ For every market:
 - A concise one- or two-page English CV is the default for professional roles. Do not add a photo, date of birth, marital status, religion, caste, Aadhaar or other government identifiers by default.
 - Typical discovery sources may include employer sites, LinkedIn India, Naukri, foundit, iimjobs and authorised recruiters, selected for the candidate's level and role family.
 
+## Germany
+
+- Use EUR and German market terminology. Respect the requested document language and the employer's instructions. For German documents set `document_settings.language` to `de-DE`. Keep other markets' conventions independent.
+- Write a tabellarischer Lebenslauf in sachlichem Nominalstil, newest station first. Group projects under the actual employer. Prefer concrete phrases such as „Konstruktion von Haltern für die Serienfertigung“. Use consistent dates (e.g. `MM/JJJJ – MM/JJJJ`) where evidenced. Retain year-only precision when necessary. Omit dates for undated projects.
+- Write an individual one-page Anschreiben in Ich-Form. Connect motivation, a specific contribution and relevant proof. Use a DIN-5008-oriented layout with authorised sender details, recipient, date, exact job title and reference when known, salutation, body, closing and name. Never infer an address or contact person.
+- Check both documents for spelling, case, punctuation, grammar, idiomatic expressions and consistent job titles and dates. Distinguish the advertised role from past roles. Read the actual wording again after corrections.
+- Orientation from the Bundesagentur für Arbeit: [Lebenslauf](https://www.arbeitsagentur.de/bildung/bewerbung/lebenslauf) and [Anschreiben](https://web.arbeitsagentur.de/bildung/bewerbung/anschreiben). This workflow's agreed 2–3 page target for tailored CVs overrides the shorter general recommendation.
+
 ## Calibration
 
 Local norms are defaults, not stereotypes. If the candidate supplies a preferred convention or an employer gives explicit application instructions, follow that choice unless it creates an evidence, privacy, legality or document-quality risk. Record confirmed localisation choices in the Career Passport so later searches and documents remain consistent.

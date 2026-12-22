@@ -1,5 +1,7 @@
 # Career Centre by Amit Sharma
 
+> **Lokaler Testbranch `feat_typst-output` für Codex und ChatGPT.** Editierbare Typst-Dateien sind hier Standard, Word ist optional. [Einrichtung, Vorlagen und technische Prüfung](plugins/career-command-centre/skills/career-command-centre/references/18_TYPST.md) · [Deutsche Bewerbungsregeln](plugins/career-command-centre/skills/career-command-centre/references/10_MARKET_LOCALISATION.md#germany). Die unten verlinkten veröffentlichten Pakete und die Claude-Version enthalten diese lokalen Änderungen nicht.
+
 Career Centre by Amit Sharma helps you find job openings, check which ones are worth applying for, tailor your CV and practise interviews in ChatGPT. The project is open source. There is no separate Career Centre fee. Your AI provider’s plan limits apply.
 
 **Should I apply if my CV doesn’t mention a requirement?** Check the missing evidence first. Running a roster for eight people doesn’t establish two years of staff supervision. [See how six replies handled this CV](https://hoplittlebunny.github.io/career-centre/compare-ai-job-search-tools.html#missing-evidence) in a fictional test with plain ChatGPT and beta.15 instructions.

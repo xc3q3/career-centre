@@ -28,7 +28,7 @@
         }
       }
     },
-    "role": {"$ref": "role_dossier.schema.json"},
+    "role": {"oneOf": [{"type": "null"}, {"$ref": "role_dossier.schema.json"}]},
     "evidence": {
       "type": "array",
       "items": {
@@ -58,7 +58,8 @@
         "template": {"enum": ["professional", "executive", "reference"]},
         "reference_template_name": {"type": ["string", "null"]},
         "page_size": {"enum": ["A4", "Letter"]},
-        "page_target": {"enum": [1, 2]},
+        "language": {"type": "string", "pattern": "^[a-zA-Z]{2,3}(-[a-zA-Z]{2})?$"},
+        "page_target": {"type": ["integer", "null"], "minimum": 1},
         "minimum_font_pt": {"type": "number", "minimum": 9},
         "cv_only": {"type": "boolean"}
       }
@@ -77,10 +78,13 @@
             "required": ["heading", "type", "items", "page_break_before"],
             "properties": {
               "heading": {"type": "string", "minLength": 1},
-              "type": {"enum": ["paragraphs", "bullets", "skills", "experience"]},
+              "type": {"enum": ["paragraphs", "bullets", "skills", "experience", "qualifications"]},
               "page_break_before": {"type": "boolean"},
-              "items": {"type": "array"}
-            }
+              "items": {"type": "array", "minItems": 1}
+            },
+            "if": {"properties": {"type": {"const": "experience"}}},
+            "then": {"properties": {"items": {"items": {"$ref": "#/$defs/station"}}}},
+            "else": {"properties": {"items": {"items": {"$ref": "#/$defs/evidence_text"}}}}
           }
         }
       }
@@ -92,6 +96,8 @@
       "properties": {
         "enabled": {"type": "boolean"},
         "date": {"type": "string"},
+        "reference": {"type": ["string", "null"]},
+        "subject": {"type": "string"},
         "recipient": {"type": ["string", "null"]},
         "salutation": {"type": "string"},
         "paragraphs": {
@@ -116,14 +122,38 @@
       }
     }
   },
+  "if": {"properties": {"role": {"type": "null"}}},
+  "then": {"properties": {"document_settings": {"properties": {"cv_only": {"const": true}}}}},
+  "else": {"properties": {"document_settings": {"properties": {"page_target": {"enum": [1, 2, 3]}}}}},
   "$defs": {
+    "station": {
+      "type": "object",
+      "required": ["company", "role", "dates", "evidence_ids", "bullets"],
+      "properties": {
+        "bullets": {"type": "array", "items": {"$ref": "#/$defs/evidence_text"}},
+        "projects": {"type": "array", "items": {"$ref": "#/$defs/project"}}
+      }
+    },
+    "project": {
+      "type": "object",
+      "required": ["title", "evidence_ids", "bullets"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "dates": {"type": ["string", "null"], "minLength": 1},
+        "role": {"type": ["string", "null"]},
+        "evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "bullets": {"type": "array", "items": {"$ref": "#/$defs/evidence_text"}}
+      }
+    },
     "evidence_text": {
       "type": "object",
       "additionalProperties": false,
       "required": ["text", "evidence_ids"],
       "properties": {
         "text": {"type": "string", "minLength": 1},
-        "evidence_ids": {"type": "array", "items": {"type": "string"}}
+        "dates": {"type": "string"},
+        "institution": {"type": "string"},
+        "evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}}
       }
     }
   }

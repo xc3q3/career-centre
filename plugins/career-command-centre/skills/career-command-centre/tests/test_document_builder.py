@@ -27,7 +27,7 @@ class DocumentBuilderTests(unittest.TestCase):
             output_path = temporary_path / "pack"
             input_path.write_text(json.dumps(application_pack(), indent=2), encoding="utf-8")
             process = subprocess.run(
-                [sys.executable, str(builder), "--input", str(input_path), "--output-dir", str(output_path)],
+                [sys.executable, str(builder), "--format", "docx", "--input", str(input_path), "--output-dir", str(output_path)],
                 capture_output=True,
                 text=True,
             )
@@ -70,7 +70,7 @@ class DocumentBuilderTests(unittest.TestCase):
             output_path = temporary_path / "pack"
             input_path.write_text(json.dumps(application_pack(cv_only=True), indent=2), encoding="utf-8")
             process = subprocess.run(
-                [sys.executable, str(builder), "--input", str(input_path), "--output-dir", str(output_path)],
+                [sys.executable, str(builder), "--format", "docx", "--input", str(input_path), "--output-dir", str(output_path)],
                 capture_output=True,
                 text=True,
             )
@@ -94,7 +94,7 @@ class DocumentBuilderTests(unittest.TestCase):
             process = subprocess.run(
                 [
                     sys.executable,
-                    str(builder),
+                    str(builder), "--format", "docx",
                     "--input",
                     str(input_path),
                     "--output-dir",
@@ -142,7 +142,7 @@ class DocumentBuilderTests(unittest.TestCase):
             process = subprocess.run(
                 [
                     sys.executable,
-                    str(builder),
+                    str(builder), "--format", "docx",
                     "--input",
                     str(input_path),
                     "--output-dir",
@@ -176,7 +176,7 @@ class DocumentBuilderTests(unittest.TestCase):
             input_path = root / "input.json"
             input_path.write_text(json.dumps(data, indent=2), encoding="utf-8")
             process = subprocess.run(
-                [sys.executable, str(builder), "--input", str(input_path), "--output-dir", str(root / "pack")],
+                [sys.executable, str(builder), "--format", "docx", "--input", str(input_path), "--output-dir", str(root / "pack")],
                 capture_output=True,
                 text=True,
             )
@@ -192,7 +192,7 @@ class DocumentBuilderTests(unittest.TestCase):
             output_path = root / "pack"
             input_path.write_text(json.dumps(earlycareer_application_pack(), indent=2), encoding="utf-8")
             process = subprocess.run(
-                [sys.executable, str(builder), "--input", str(input_path), "--output-dir", str(output_path)],
+                [sys.executable, str(builder), "--format", "docx", "--input", str(input_path), "--output-dir", str(output_path)],
                 capture_output=True,
                 text=True,
             )

@@ -4,7 +4,7 @@
 
 Do not create a tailored application pack when the exact posting is missing, generic, closed or unverifiable. Do not create a pack for Skip unless the user explicitly overrides after seeing the risk.
 
-A general CV base or an explicitly requested reference-format CV is not a tailored application pack. It may be created without a job posting and may be CV-only, but it must still use only the candidate's evidence and pass the same DOCX, rendering, bullet and leakage checks.
+A general CV base or an explicitly requested reference-format CV is not a tailored application pack. It may be created without a job posting and may be CV-only, but it must still use only the candidate's evidence and pass the checks for the selected format.
 
 ## Content contract
 
@@ -16,18 +16,21 @@ A general CV base or an explicitly requested reference-format CV is not a tailor
 - Cover letter tells one coherent story rather than repeating the entire CV.
 - Change log lists evidence and keywords included and excluded.
 
-## Format
+## Shared review and output
 
-- DOCX only by default.
+Write once from the evidence ledger. Apply [market localisation](10_MARKET_LOCALISATION.md) to both formats. Proofread the final text, verify dates, job titles, factual scope and agreement across documents. Attach projects to the employer in reverse chronological order where known. Leave unconfirmed project dates absent.
+
+Target 2–3 pages for tailored CVs, one for a letter and no fixed limit for a CV base unless the user specifies one. For **Typst by default**, use [the Typst guide](18_TYPST.md). Apply checks 1, 4, 5, 7 and 9–11 below, reading the embedded CV review for step 4. Use technical validation for document execution. The user checks typography and produces any PDF.
+
+## Word format on explicit request
+
 - ATS-safe body: no text boxes, decorative skill bars or layout tables.
 - Real bullets and real hyperlinks. Use a literal U+2022 bullet in the normal body font for portable output. Do not use Word's built-in `List Bullet` style unless its active numbering definition has been verified to avoid Wingdings, Symbol and private-use glyphs. Reject U+F0B7 and other private-use numbering glyphs: browser and PDF renderers often display them as hollow boxes.
 - Visible link labels, not raw URLs.
 - Minimum 9 pt body text.
 - Consistent hierarchy and visible section spacing.
-- Experienced candidates: normally two pages with a substantially used final page.
-- Early-career candidates: one strong page is acceptable.
 
-## Required QA
+## Required QA for Word
 
 1. Input contract validation.
 2. Successful DOCX open.
@@ -36,6 +39,10 @@ A general CV base or an explicitly requested reference-format CV is not a tailor
 5. Evidence-ID integrity.
 6. Rendered page count and density where rendering is available. For an experienced-candidate two-page CV, require at least 65% fill on page 1 and 80% on page 2.
 7. Transparent Career Centre quality rating: overall out of 10 plus evidence safety, role specificity, writing impact and document execution. State the most important remaining limitation. This is not an ATS score. Revise below 8.5/10 unless missing candidate evidence creates the honest ceiling.
+8. Human visual inspection of every rendered page.
+9. Paired cover-letter check unless `cv_only=true`.
+10. Document-version entry in the Career Passport with source-document IDs, status and change summary.
+11. Run-level manifest and checksum check.
 
 ## Default and custom structure
 
@@ -52,10 +59,6 @@ When the user supplies a reference DOCX, treat it as a formatting source, not an
 Enter this mode only after an explicit user request. Do not offer or request a reference template during ordinary onboarding.
 
 If the host invokes a generic document-creation capability for the physical DOCX, keep this document factory authoritative. Run `scripts/validate_docx.py` on the returned file and independently inspect the render. A self-reported “leakage check passed” or “rendered successfully” is not sufficient when the actual output contains private-use/Wingdings bullets, hollow boxes, generic sections or reference-person residue.
-8. Human visual inspection of every rendered page.
-9. Paired cover-letter check unless `cv_only=true`.
-10. Document-version entry in the Career Passport with source-document IDs, status and change summary.
-11. Run-level manifest and checksum check.
 
 For the cover letter, the first narrative sentence must be a natural, role-specific reason or thesis. Openings beginning with “I am applying”, “I’m applying”, “I am excited to apply” or equivalent generic application language fail structural release checks. Do not approve visual QA when any bullet appears as a square, hollow box or missing glyph, even if text extraction succeeds.
 

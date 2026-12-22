@@ -40,7 +40,8 @@ class ReadyMessageTests(unittest.TestCase):
         )
         self.assertIn("Your Career Centre is ready", message)
         self.assertIn("AUD 180,000+", message)
-        self.assertIn("page 2 at least 80% filled", message)
+        self.assertIn("Typst CV", message)
+        self.assertIn("Word on request", message)
         self.assertIn("Professional Summary", message)
         self.assertIn("submit every application manually", message)
         self.assertIn("change my advanced preferences", message)
@@ -54,11 +55,11 @@ class ReadyMessageTests(unittest.TestCase):
         self.assertNotIn("Australia", message)
         self.assertNotIn("AUD", message)
 
-    def test_early_career_global_default_is_one_strong_page(self) -> None:
+    def test_early_career_default_is_typst(self) -> None:
         message = build_ready_message(passport_for_persona("earlycareer_marketing"))
         self.assertIn("Manchester", message)
         self.assertIn("GBP 32,000+", message)
-        self.assertIn("one strong Word page", message)
+        self.assertIn("Typst CV", message)
         self.assertIn("Projects", message)
         self.assertNotIn("Australia", message)
 

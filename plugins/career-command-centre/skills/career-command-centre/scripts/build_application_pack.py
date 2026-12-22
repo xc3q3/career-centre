@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build an evidence-mapped Word CV and paired cover letter from v4 JSON."""
+"""Build an evidence-mapped Typst or Word CV and optional cover letter from v4 JSON."""
 from __future__ import annotations
 
 import argparse
@@ -12,17 +12,23 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
-from docx import Document
-from docx.enum.style import WD_STYLE_TYPE
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.oxml import OxmlElement
-from docx.oxml.ns import qn
-from docx.opc.constants import RELATIONSHIP_TYPE as RT
-from docx.shared import Inches, Pt, RGBColor
-
 from contracts import validate_application_pack
-from render_docx import _check_docx
-from validate_docx import validate as validate_docx
+from document_content import contact_text, cv_lines, letter_details, letter_lines
+import typst_output
+
+try:
+    from docx import Document
+    from docx.enum.style import WD_STYLE_TYPE
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.opc.constants import RELATIONSHIP_TYPE as RT
+    from docx.shared import Inches, Pt, RGBColor
+
+    from render_docx import _check_docx
+    from validate_docx import validate as validate_docx
+except ModuleNotFoundError:
+    Document = None
 
 NAVY = "17324D"
 GREY = "4B5563"
@@ -235,17 +241,6 @@ def _item_text(item: dict[str, Any]) -> str:
     return str(item.get("text", "")).strip()
 
 
-def _contact_display_text(item: dict[str, Any]) -> str:
-    """Keep email addresses visible to text-only ATS parsers and reviewers."""
-    text = str(item.get("text", "")).strip()
-    url = str(item.get("url", "")).strip()
-    if url.casefold().startswith("mailto:"):
-        email = url.split(":", 1)[1].split("?", 1)[0].strip()
-        if email:
-            return email
-    return text
-
-
 def _add_header(doc: Document, candidate: dict[str, Any]) -> None:
     paragraph = doc.add_paragraph(style="CCC Name")
     paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -263,9 +258,9 @@ def _add_header(doc: Document, candidate: dict[str, Any]) -> None:
             if index:
                 paragraph.add_run("  |  ")
             if item.get("url"):
-                _add_hyperlink(paragraph, _contact_display_text(item), str(item["url"]))
+                _add_hyperlink(paragraph, contact_text(item), str(item["url"]))
             else:
-                paragraph.add_run(_contact_display_text(item))
+                paragraph.add_run(contact_text(item))
 
 
 def _add_bullet(doc: Document, text: str) -> None:
@@ -301,6 +296,9 @@ def _build_cv(data: dict[str, Any], output_dir: Path, template: Path) -> Path:
             paragraph = doc.add_paragraph()
             paragraph.paragraph_format.keep_together = True
             paragraph.add_run(" | ".join(_item_text(item) for item in section["items"]))
+        elif section_type == "qualifications":
+            for item in section["items"]:
+                doc.add_paragraph(" | ".join([_item_text(item), item["dates"], item["institution"]]))
         elif section_type == "experience":
             for experience in section["items"]:
                 pieces = [
@@ -312,6 +310,16 @@ def _build_cv(data: dict[str, Any], output_dir: Path, template: Path) -> Path:
                 paragraph.add_run(" | ".join(pieces))
                 for bullet in experience.get("bullets", []):
                     _add_bullet(doc, _item_text(bullet))
+                for project in experience.get("projects", []):
+                    heading = doc.add_paragraph(style="CCC Experience")
+                    heading.paragraph_format.left_indent = Inches(0.18)
+                    heading.add_run(" | ".join(project[k] for k in ("title", "role", "dates") if project.get(k)))
+                    for bullet in project["bullets"]:
+                        _add_bullet(doc, _item_text(bullet))
+    if data["role"] is None:
+        path = output_dir / "Basislebenslauf.docx"
+        doc.save(path)
+        return path
     identity = data["role"]["identity"]
     stem = "_".join(
         [
@@ -348,13 +356,13 @@ def _build_cover_letter(data: dict[str, Any], output_dir: Path, template: Path) 
             if index:
                 paragraph.add_run("  |  ")
             if item.get("url"):
-                _add_hyperlink(paragraph, _contact_display_text(item), str(item["url"]))
+                _add_hyperlink(paragraph, contact_text(item), str(item["url"]))
             else:
-                paragraph.add_run(_contact_display_text(item))
-    for value in (cover.get("date"), cover.get("recipient"), identity.get("company")):
+                paragraph.add_run(contact_text(item))
+    recipient, subject = letter_details(data)
+    for value in (recipient, cover["date"], subject, cover.get("reference")):
         if value:
-            doc.add_paragraph(str(value))
-    doc.add_paragraph(f"Re: {identity['title']}")
+            doc.add_paragraph(value)
     doc.add_paragraph(cover["salutation"])
     for item in cover["paragraphs"]:
         doc.add_paragraph(_item_text(item))
@@ -373,7 +381,7 @@ def _build_cover_letter(data: dict[str, Any], output_dir: Path, template: Path) 
     return path
 
 
-def _write_notes(data: dict[str, Any], output_dir: Path) -> list[Path]:
+def _write_notes(data: dict[str, Any], output_dir: Path, format_source: str) -> list[Path]:
     change = data["change_log"]
 
     def bullets(values: list[str]) -> str:
@@ -384,7 +392,7 @@ def _write_notes(data: dict[str, Any], output_dir: Path) -> list[Path]:
     change_path.write_text(
         "# Change Log\n\n"
         f"## Application archetype\n\n{change['archetype']}\n\n"
-        f"## Formatting source\n\n{data['document_settings'].get('reference_template_name') or 'Career Centre smart default'}\n\n"
+        f"## Formatting source\n\n{format_source}\n\n"
         "## Evidence included\n" + bullets(change["included_evidence"]) + "\n\n"
         "## Evidence excluded\n" + bullets(change["excluded_evidence"]) + "\n\n"
         "## Keywords deliberately included\n" + bullets(change["keywords_included"]) + "\n\n"
@@ -413,12 +421,15 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True)
     parser.add_argument("--output-dir", required=True)
+    parser.add_argument("--format", choices=("typst", "docx"), default="typst")
+    parser.add_argument("--project-root", type=Path, help="Common Typst root, default: output parent")
+    parser.add_argument("--typst-dir", type=Path, help="Existing shared Typst templates inside that root")
     parser.add_argument("--cv-template")
     parser.add_argument("--cover-template")
     args = parser.parse_args()
     input_path = Path(args.input).resolve()
     data = json.loads(input_path.read_text(encoding="utf-8"))
-    errors = validate_application_pack(data)
+    errors = validate_application_pack(data, output_format=args.format)
     if errors:
         print(json.dumps({"passed": False, "stage": "input_contract", "errors": errors}, indent=2))
         return 1
@@ -426,56 +437,83 @@ def main() -> int:
     skill_root = Path(__file__).resolve().parent.parent
     output_dir = Path(args.output_dir).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
-    template_name = data["document_settings"]["template"]
-    default_cv = skill_root / "assets" / "templates" / (
-        "Professional_ATS_CV_Template.docx" if template_name == "professional" else "Executive_ATS_CV_Template.docx"
-    )
-    default_cover = skill_root / "assets" / "templates" / "Cover_Letter_Template.docx"
-    if template_name == "reference" and not args.cv_template:
-        print(json.dumps({"passed": False, "stage": "template", "errors": ["Reference template mode requires --cv-template with a DOCX file."]}, indent=2))
-        return 1
-    cv_template = Path(args.cv_template).resolve() if args.cv_template else default_cv
-    cover_template = Path(args.cover_template).resolve() if args.cover_template else default_cover
-    if cv_template.suffix.casefold() != ".docx" or not cv_template.is_file():
-        print(json.dumps({"passed": False, "stage": "template", "errors": ["CV template must be an existing DOCX file."]}, indent=2))
-        return 1
-    try:
-        _check_docx(cv_template)
-        if cover_template.exists():
-            _check_docx(cover_template)
-        Document(cv_template)
-    except Exception as exc:
-        print(json.dumps({"passed": False, "stage": "template", "errors": [f"Application template could not be opened: {exc}"]}, indent=2))
-        return 1
+    typst = args.format == "typst"
+    dependencies = []
+    format_source = data["document_settings"].get("reference_template_name") or "smart_default"
+    if typst:
+        if args.cv_template or args.cover_template:
+            parser.error("Use --format docx for Word templates or --typst-dir for Typst.")
+        root = (args.project_root or output_dir.parent).resolve()
+        selected = args.typst_dir.resolve() if args.typst_dir else None
+        try:
+            cv, cover, styles, contacts = typst_output.build(data, output_dir, root, selected)
+        except (OSError, ValueError) as exc:
+            print(json.dumps({"passed": False, "stage": "template", "errors": [str(exc)]}))
+            return 1
+        format_source = styles.relative_to(root).as_posix()
+        dependencies = [contacts, styles / "Gestaltung.typ", styles / "Layout_Lebenslauf.typ"]
+        if cover:
+            dependencies.append(styles / "Layout_Anschreiben.typ")
+        cv_report = typst_output.check(cv, root, data, cv=True)
+    else:
+        if Document is None:
+            parser.error("Word output requires python-docx and lxml.")
+        if args.typst_dir or args.project_root:
+            parser.error("Typst template options cannot be used with Word.")
+        template_name = data["document_settings"]["template"]
+        default_cv = skill_root / "assets" / "templates" / (
+            "Professional_ATS_CV_Template.docx" if template_name == "professional" else "Executive_ATS_CV_Template.docx"
+        )
+        default_cover = skill_root / "assets" / "templates" / "Cover_Letter_Template.docx"
+        if template_name == "reference" and not args.cv_template:
+            print(json.dumps({"passed": False, "stage": "template", "errors": ["Reference template mode requires --cv-template with a DOCX file."]}, indent=2))
+            return 1
+        cv_template = Path(args.cv_template).resolve() if args.cv_template else default_cv
+        cover_template = Path(args.cover_template).resolve() if args.cover_template else default_cover
+        if cv_template.suffix.casefold() != ".docx" or not cv_template.is_file():
+            print(json.dumps({"passed": False, "stage": "template", "errors": ["CV template must be an existing DOCX file."]}, indent=2))
+            return 1
+        try:
+            _check_docx(cv_template)
+            if cover_template.exists():
+                _check_docx(cover_template)
+            Document(cv_template)
+        except Exception as exc:
+            print(json.dumps({"passed": False, "stage": "template", "errors": [f"Application template could not be opened: {exc}"]}, indent=2))
+            return 1
 
+        cv = _build_cv(data, output_dir, cv_template)
+        cover = _build_cover_letter(data, output_dir, cover_template)
+
+        expected_breaks = sum(section["page_break_before"] for section in data["cv"]["sections"])
+        cv_rules = {
+            "document_type": "cv",
+            "minimum_font_pt": data["document_settings"]["minimum_font_pt"],
+            "expected_manual_page_breaks": expected_breaks,
+            "required_text": [line.removeprefix("• ") for line in cv_lines(data) if line],
+        }
+        cv_report = validate_docx(cv, cv_rules)
     preserved_input = output_dir / "Application_Pack_Input.json"
-    shutil.copy2(input_path, preserved_input)
-    cv = _build_cv(data, output_dir, cv_template)
-    cover = _build_cover_letter(data, output_dir, cover_template)
-    notes = _write_notes(data, output_dir)
-
-    expected_breaks = data["document_settings"]["page_target"] - 1
-    cv_rules = {
-        "document_type": "cv",
-        "minimum_font_pt": data["document_settings"]["minimum_font_pt"],
-        "expected_manual_page_breaks": expected_breaks,
-        "required_text": [section["heading"] for section in data["cv"]["sections"]],
-    }
-    cv_report = validate_docx(cv, cv_rules)
+    if input_path != preserved_input:
+        shutil.copy2(input_path, preserved_input)
+    notes = _write_notes(data, output_dir, format_source)
     cv_report_path = output_dir / "CV_Structural_Validation.json"
     cv_report_path.write_text(json.dumps(cv_report, indent=2), encoding="utf-8")
     reports = [cv_report_path]
     cover_report = None
     cover_report_path = None
     if cover:
-        cover_report = validate_docx(
-            cover,
-            {
-                "document_type": "cover_letter",
-                "minimum_font_pt": data["document_settings"]["minimum_font_pt"],
-                "required_text": [data["role"]["identity"]["company"], data["role"]["identity"]["title"]],
-            },
-        )
+        if typst:
+            cover_report = typst_output.check(cover, root, data, cv=False)
+        else:
+            cover_report = validate_docx(
+                cover,
+                {
+                    "document_type": "cover_letter",
+                    "minimum_font_pt": data["document_settings"]["minimum_font_pt"],
+                    "required_text": [line for line in letter_lines(data) if line],
+                },
+            )
         cover_report_path = output_dir / "Cover_Letter_Structural_Validation.json"
         cover_report_path.write_text(json.dumps(cover_report, indent=2), encoding="utf-8")
         reports.append(cover_report_path)
@@ -488,7 +526,8 @@ def main() -> int:
         files.append(cover)
     manifest = {
         "schema_version": "4.0",
-        "role_id": data["role"]["role_id"],
+        "role_id": data["role"]["role_id"] if data["role"] else None,
+        "format": args.format,
         "cv_only": data["document_settings"]["cv_only"],
         "status": "BUILT_STRUCTURAL_PASS" if structural_pass else "FAILED_STRUCTURAL_QA",
         "visual_qa": "pending",
@@ -504,8 +543,13 @@ def main() -> int:
         "cover_letter": cover.name if cover else None,
         "structural_reports": [path.name for path in reports],
         "render_reports": [],
-        "format_source": data["document_settings"].get("reference_template_name") or "smart_default",
+        "format_source": format_source,
     }
+    if typst:
+        manifest["visual_qa"] = "user"
+        manifest["status"] = "READY" if structural_pass else "PARTIAL"
+        manifest["project_depth"] = len(output_dir.relative_to(root).parts)
+        manifest["dependencies"] = {p.relative_to(root).as_posix(): _sha256(p) for p in dependencies}
     manifest_path = output_dir / "application_pack_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(json.dumps(manifest, indent=2))

@@ -91,10 +91,11 @@ def _source_summary(source_preferences: dict[str, Any], market: str) -> str:
 
 def _page_summary(document_preferences: dict[str, Any], seniority: str) -> str:
     strategy = document_preferences.get("page_strategy", "adaptive")
-    if strategy == "one_page" or (strategy == "adaptive" and seniority == "early-career"):
-        summary = "one strong Word page; 9 pt minimum"
+    if strategy == "one_page":
+        summary = "one page by preference"
     else:
-        summary = "two Word pages; page 1 at least 65% filled and page 2 at least 80% filled; 9 pt minimum"
+        summary = "two pages by preference" if strategy == "two_page" else "2–3 pages for a tailored CV"
+    summary += " · CV base uncapped unless specified"
     if document_preferences.get("format_mode") == "reference":
         name = str(document_preferences.get("reference_template_name") or "supplied reference CV")
         summary += f"; visual system copied safely from {name}"
@@ -139,12 +140,12 @@ def _section_summary(document_preferences: dict[str, Any]) -> str:
 def _pack_summary(document_preferences: dict[str, Any]) -> str:
     mode = document_preferences.get("cover_letter_mode", "paired")
     if mode == "cv_only":
-        pack = "Word CV only by your explicit preference"
+        pack = "Typst CV only by your explicit preference"
     elif mode == "ask_each_time":
-        pack = "Word CV; ask before adding a one-page Word cover letter"
+        pack = "Typst CV · ask before adding a one-page cover letter"
     else:
-        pack = "Word CV plus a one-page Word cover letter"
-    return pack + "; you review and submit every application manually"
+        pack = "Typst CV plus a one-page cover letter"
+    return pack + " · Word on request · you review and submit every application manually"
 
 
 def build_ready_lines(passport: dict[str, Any]) -> list[str]:

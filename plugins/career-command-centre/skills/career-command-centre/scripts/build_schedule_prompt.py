@@ -24,7 +24,7 @@ def build_schedule_prompt(passport: dict[str, Any]) -> str:
     timing = f"{cadence} at {local_time} ({timezone})"
     pack_mode = automation["application_pack_mode"]
     pack_instruction = (
-        "For verified Apply roles, create paired Word CV and cover-letter packs only after all document QA passes."
+        "For verified Apply roles, create paired Typst CV and cover-letter packs (Word on explicit request) only after all document QA passes."
         if pack_mode == "apply_roles"
         else "Do not create application packs automatically; wait for my request."
     )

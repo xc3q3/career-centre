@@ -42,6 +42,16 @@ GENERIC_PHRASES = (
     "best-in-class",
     "leveraged synergies",
 )
+GERMAN_HEADINGS = {
+    "summary": ("profil", "berufliches profil", "kurzprofil"),
+    "experience": ("berufserfahrung", "beruflicher werdegang", "berufliche stationen"),
+    "skills": ("fachliche schwerpunkte", "systeme und werkzeuge", "kenntnisse", "kompetenzen"),
+    "education": ("ausbildung", "weiterbildung", "studium"),
+    "projects": ("projekte", "projekterfahrung", "projektliste"),
+    "languages": ("sprachen", "sprachkenntnisse"),
+}
+GERMAN_PHRASES = ("ausgeprägte teamfähigkeit", "ergebnisorientierte persönlichkeit",
+                  "hohe einsatzbereitschaft", "flexibel und belastbar")
 HEADING_GROUPS = {
     "summary": ("summary", "professional summary", "profile", "career profile", "executive profile"),
     "experience": ("experience", "professional experience", "work experience", "career history", "employment history"),
@@ -117,9 +127,11 @@ def review_text(text: str, *, source: str = "supplied text", language: str = "en
     words = re.findall(r"\b[^\W_]+(?:['’.-][^\W_]+)*\b", text, flags=re.UNICODE)
     word_count = len(words)
     english_rules = language.casefold().startswith("en")
+    german = language.casefold().startswith("de")
+    heading_groups = GERMAN_HEADINGS if german else HEADING_GROUPS
     heading_lookup = {
         alias: group
-        for group, aliases in HEADING_GROUPS.items()
+        for group, aliases in heading_groups.items()
         for alias in aliases
     }
     headings_found = sorted(
@@ -128,7 +140,7 @@ def review_text(text: str, *, source: str = "supplied text", language: str = "en
             for line in lines
             if (key := _heading_key(line)) in heading_lookup
         }
-    ) if english_rules else []
+    ) if english_rules or german else []
     bullets = [BULLET_RE.sub("", line).strip() for line in lines if BULLET_RE.match(line)]
     duplicate_counts = Counter(
         re.sub(r"[^\w\s]", "", bullet.casefold()).strip()
@@ -150,7 +162,8 @@ def review_text(text: str, *, source: str = "supplied text", language: str = "en
         sentence for sentence in sentences
         if len(sentence.split()) > 38 and sentence.count("|") < 3
     ]
-    generic_hits = [phrase for phrase in GENERIC_PHRASES if phrase in text.casefold()] if english_rules else []
+    phrases = GERMAN_PHRASES if german else GENERIC_PHRASES if english_rules else ()
+    generic_hits = [phrase for phrase in phrases if phrase in text.casefold()]
     passive_hits = PASSIVE_RE.findall(text) if english_rules else []
     starter_counts = Counter(
         re.match(r"[A-Za-zÀ-ÖØ-öø-ÿ]+", bullet).group(0).casefold()
@@ -196,7 +209,7 @@ def review_text(text: str, *, source: str = "supplied text", language: str = "en
             "Include one if it is appropriate for the target market, or keep it intentionally hidden as a confirmed preference.",
         ))
 
-    if english_rules:
+    if english_rules or german:
         if len(headings_found) >= 3:
             strengths.append("Common CV sections are clearly detectable in the extracted text.")
         elif word_count >= 180:
@@ -205,7 +218,7 @@ def review_text(text: str, *, source: str = "supplied text", language: str = "en
                 "high" if len(headings_found) < 2 else "medium",
                 "Few standard section headings were detected, which may make the CV harder to scan or parse.",
                 "Use short, conventional headings for summary, experience, skills and education where those sections apply.",
-                ", ".join(headings_found) if headings_found else "No common English section headings detected",
+                ", ".join(headings_found) if headings_found else "No common section headings detected",
             ))
     elif word_count >= 80:
         strengths.append("The text was preserved without forcing English-only writing rules.")

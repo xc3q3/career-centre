@@ -75,7 +75,8 @@ class ContractTests(unittest.TestCase):
         data = application_pack(page_target=2)
         for section in data["cv"]["sections"]:
             section["page_break_before"] = False
-        errors = validate_application_pack(data)
+        self.assertEqual(validate_application_pack(data), [])
+        errors = validate_application_pack(data, output_format="docx")
         self.assertTrue(any("controlled page break" in error for error in errors), errors)
 
     def test_duplicate_roles_are_rejected(self) -> None:

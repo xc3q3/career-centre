@@ -2,6 +2,7 @@
 """Dependency-free contract validation for Career Centre v4."""
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
@@ -428,16 +429,17 @@ def _evidence_text(raw: Any, path: str, evidence_ids: set[str], errors: list[str
         _error(errors, f"{path}.evidence_ids", "unknown evidence ID(s): " + ", ".join(unknown))
 
 
-def validate_application_pack(data: Any) -> list[str]:
+def validate_application_pack(data: Any, *, output_format: str = "typst") -> list[str]:
     errors: list[str] = []
     root = _mapping(data, "application_pack", errors)
     if root.get("schema_version") != SCHEMA_VERSION:
         _error(errors, "application_pack.schema_version", f"must equal {SCHEMA_VERSION}")
     candidate = _mapping(root.get("candidate"), "application_pack.candidate", errors)
     _required_text(candidate, "name", "application_pack.candidate", errors)
-    _sequence(candidate.get("contact"), "application_pack.candidate.contact", errors)
-    role_errors = validate_role_dossier(root.get("role"), path="application_pack.role")
-    errors.extend(role_errors)
+    contacts = _sequence(candidate.get("contact"), "application_pack.candidate.contact", errors)
+    base = "role" in root and root["role"] is None
+    if not base:
+        errors.extend(validate_role_dossier(root.get("role"), path="application_pack.role"))
     role = root.get("role") if isinstance(root.get("role"), dict) else {}
     if role.get("decision") == "skip":
         _error(errors, "application_pack.role.decision", "application packs are not produced for Skip roles")
@@ -452,8 +454,25 @@ def validate_application_pack(data: Any) -> list[str]:
     if template != "reference" and reference_template_name is not None:
         _error(errors, "application_pack.document_settings.reference_template_name", "must be null unless template is reference")
     page_target = settings.get("page_target")
-    if page_target not in {1, 2}:
-        _error(errors, "application_pack.document_settings.page_target", "must be 1 or 2")
+    valid_target = type(page_target) is int and page_target > 0
+    if base:
+        if page_target is not None and not valid_target:
+            _error(errors, "application_pack.document_settings.page_target", "use null or a positive page limit")
+        if settings.get("cv_only") is not True:
+            _error(errors, "application_pack.document_settings.cv_only", "a CV base has no cover letter")
+    elif not valid_target or page_target > 3:
+        _error(errors, "application_pack.document_settings.page_target", "must be 1, 2 or 3")
+    language = settings.get("language", "en")
+    if not isinstance(language, str) or not re.fullmatch(r"[a-zA-Z]{2,3}(-[a-zA-Z]{2})?", language):
+        _error(errors, "application_pack.document_settings.language", "use a language code such as de-DE")
+    if not isinstance(candidate.get("headline"), str):
+        _error(errors, "application_pack.candidate.headline", "must be text")
+    for i, contact in enumerate(contacts):
+        path = f"application_pack.candidate.contact[{i}]"
+        item = _mapping(contact, path, errors)
+        _required_text(item, "text", path, errors)
+        if item.get("url") is not None and not isinstance(item["url"], str):
+            _error(errors, path, "url must be text or null")
     min_font = settings.get("minimum_font_pt")
     if not isinstance(min_font, (int, float)) or isinstance(min_font, bool) or min_font < 9:
         _error(errors, "application_pack.document_settings.minimum_font_pt", "must be at least 9")
@@ -472,7 +491,7 @@ def validate_application_pack(data: Any) -> list[str]:
         section = _mapping(raw_section, section_path, errors)
         heading = _required_text(section, "heading", section_path, errors)
         headings.append(heading.casefold())
-        section_type = _enum(section, "type", {"paragraphs", "bullets", "skills", "experience"}, section_path, errors)
+        section_type = _enum(section, "type", {"paragraphs", "bullets", "skills", "experience", "qualifications"}, section_path, errors)
         if section.get("page_break_before") is True:
             break_count += 1
         elif section.get("page_break_before") is not False:
@@ -484,6 +503,10 @@ def validate_application_pack(data: Any) -> list[str]:
             for item_index, raw_exp in enumerate(items):
                 exp_path = f"{section_path}.items[{item_index}]"
                 exp = _mapping(raw_exp, exp_path, errors)
+                if exp.get("location") is not None and not isinstance(exp["location"], str):
+                    _error(errors, exp_path, "location must be text or null")
+                if not isinstance(exp.get("current", False), bool):
+                    _error(errors, exp_path, "current must be true or false")
                 for key in ("role", "company", "dates"):
                     _required_text(exp, key, exp_path, errors)
                 _evidence_text(
@@ -495,12 +518,28 @@ def validate_application_pack(data: Any) -> list[str]:
                 bullets = _sequence(exp.get("bullets"), f"{exp_path}.bullets", errors)
                 for bullet_index, bullet in enumerate(bullets):
                     _evidence_text(bullet, f"{exp_path}.bullets[{bullet_index}]", evidence_ids, errors)
+                projects = _sequence(exp.get("projects", []), f"{exp_path}.projects", errors)
+                for number, raw_project in enumerate(projects):
+                    path = f"{exp_path}.projects[{number}]"
+                    project = _mapping(raw_project, path, errors)
+                    _evidence_text({"text": project.get("title"), "evidence_ids": project.get("evidence_ids")},
+                                   path, evidence_ids, errors)
+                    for key in ("dates", "role"):
+                        if project.get(key) is not None:
+                            _required_text(project, key, path, errors)
+                    contributions = _sequence(project.get("bullets"), f"{path}.bullets", errors)
+                    for j, entry in enumerate(contributions):
+                        _evidence_text(entry, f"{path}.bullets[{j}]", evidence_ids, errors)
         else:
             for item_index, item in enumerate(items):
-                _evidence_text(item, f"{section_path}.items[{item_index}]", evidence_ids, errors)
+                path = f"{section_path}.items[{item_index}]"
+                _evidence_text(item, path, evidence_ids, errors)
+                if section_type == "qualifications" and isinstance(item, dict):
+                    for key in ("dates", "institution"):
+                        _required_text(item, key, path, errors)
     _unique(headings, "application_pack.cv.sections.heading", errors)
-    expected_breaks = 0 if page_target == 1 else 1
-    if break_count != expected_breaks:
+    expected_breaks = page_target - 1 if valid_target else 0
+    if output_format == "docx" and not base and break_count != expected_breaks:
         _error(errors, "application_pack.cv.sections.page_break_before", f"page target {page_target} requires exactly {expected_breaks} controlled page break(s); found {break_count}")
 
     cover = _mapping(root.get("cover_letter"), "application_pack.cover_letter", errors)
@@ -513,13 +552,20 @@ def validate_application_pack(data: Any) -> list[str]:
         _error(errors, "application_pack.cover_letter.enabled", "must be false when cv_only=true")
     paragraphs = _sequence(cover.get("paragraphs"), "application_pack.cover_letter.paragraphs", errors)
     if enabled:
+        for key in ("recipient", "subject", "reference"):
+            if cover.get(key) is not None and not isinstance(cover[key], str):
+                _error(errors, "application_pack.cover_letter." + key, "must be text")
+        for key in ("date", "salutation", "signature", "closing"):
+            _required_text(cover, key, "application_pack.cover_letter", errors)
         if not 4 <= len(paragraphs) <= 6:
             _error(errors, "application_pack.cover_letter.paragraphs", "an enabled cover letter requires four to six narrative paragraphs")
         for index, paragraph in enumerate(paragraphs):
             _evidence_text(paragraph, f"application_pack.cover_letter.paragraphs[{index}]", evidence_ids, errors)
         opening = str(paragraphs[0].get("text", "")).casefold() if paragraphs and isinstance(paragraphs[0], dict) else ""
         banned_openings = ("i am applying", "i'm applying", "i am excited to apply", "my skills align")
-        if opening.startswith(banned_openings):
+        if str(language).lower().startswith("de"):
+            banned_openings = ("hiermit bewerbe ich mich", "mit großem interesse habe ich", "mit grossem interesse habe ich")
+        if opening.lstrip().startswith(banned_openings):
             _error(errors, "application_pack.cover_letter.paragraphs[0].text", "opening is generic and prohibited")
     change_log = _mapping(root.get("change_log"), "application_pack.change_log", errors)
     for key in ("included_evidence", "excluded_evidence", "keywords_included", "keywords_omitted", "ambiguities"):

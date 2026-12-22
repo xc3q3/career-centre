@@ -13,6 +13,7 @@ from lxml import etree as ET
 from render_docx import _check_docx, parse_xml
 
 from docx import Document
+from document_content import PLACEHOLDERS
 
 URL_RE = re.compile(r"(?i)\b(?:https?://|www\.)\S+")
 PRIVATE_USE_GLYPH_RE = re.compile(r"[\uE000-\uF8FF]")
@@ -29,11 +30,6 @@ GENERIC_COVER_OPENERS = (
     "i’m excited to apply",
     "please accept my application",
 )
-PLACEHOLDERS = (
-    "candidate name", "replace with", "lorem ipsum", "todo", "[[", "]]",
-    "target positioning line", "skill 1", "role title",
-)
-
 
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
@@ -218,7 +214,7 @@ def validate(path: Path, rules: dict[str, Any] | None = None) -> dict[str, Any]:
         if str(term).casefold() in lower:
             errors.append(f"Banned or unsafe term detected: {term}")
     for required in rules.get("required_text", []):
-        if str(required).casefold() not in lower:
+        if " ".join(str(required).casefold().split()) not in " ".join(lower.split()):
             errors.append(f"Required text missing: {required}")
 
     with zipfile.ZipFile(path) as archive:

@@ -17,7 +17,7 @@ Use this workflow as a state machine. A run may move backwards when validation f
 13. `DECIDE` — Apply, Maybe or Skip with honest risk.
 14. `CRITIQUE` — check for preference, evidence and optimism errors.
 15. `BUILD` — optional application pack from approved evidence IDs.
-16. `QA` — contract, DOCX and rendered-layout checks.
+16. `QA` — shared evidence, language and text review, then technical Typst checks or DOCX validation and visual review.
 17. `COMMIT` — update the Career Evidence File, preferences and immutable history events.
 18. `NEXT` — give one clear next action, offer a milestone backup when useful, or schedule recurring work.
 

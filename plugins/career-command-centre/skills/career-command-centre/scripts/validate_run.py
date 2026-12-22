@@ -20,6 +20,8 @@ def _read_report(path: Path) -> tuple[bool, list[str]]:
         report = load_json(path)
     except Exception as exc:
         return False, [f"could not read validation report {path.name}: {exc}"]
+    if not isinstance(report, dict):
+        return False, [f"{path.name} must contain a validation object"]
     reasons: list[str] = []
     if report.get("passed") is False:
         reasons.append(f"{path.name} reports passed=false")
@@ -41,7 +43,8 @@ def _validate_pack(manifest_path: Path) -> list[str]:
     pack_dir = manifest_path.parent
     if manifest.get("status") != "READY":
         errors.append(f"{manifest_path}: application pack status is not READY")
-    if manifest.get("visual_qa") != "passed":
+    typst = manifest.get("format") == "typst"
+    if not typst and manifest.get("visual_qa") != "passed":
         errors.append(f"{manifest_path}: visual QA is not passed")
     cv_name = manifest.get("cv")
     cover_name = manifest.get("cover_letter")
@@ -65,6 +68,38 @@ def _validate_pack(manifest_path: Path) -> list[str]:
         passed, reasons = _read_report(report_path)
         if not passed:
             errors.extend(f"{manifest_path}: {reason}" for reason in reasons)
+    if typst:
+        expected = {cv_name}
+        if not manifest.get("cv_only"):
+            expected.add(cover_name)
+        checked = set()
+        tracked = {item["path"] for item in manifest.get("files", []) if item.get("sha256")}
+        for name in manifest.get("structural_reports", []):
+            path = pack_dir / name
+            if name in tracked and path.is_file():
+                try:
+                    report = load_json(path)
+                except (ValueError, OSError):
+                    continue
+                if not isinstance(report, dict) or type(report.get("page_count")) is not int:
+                    continue
+                source = report.get("source_typst")
+                if (report.get("passed") is True and report.get("page_count", 0) > 0
+                        and source in tracked and str(source).endswith(".typ")):
+                    checked.add(source)
+        if expected != checked or manifest.get("visual_qa") != "user":
+            errors.append(f"{manifest_path}: missing technical Typst validation")
+        depth = manifest.get("project_depth", 0)
+        dependencies = manifest.get("dependencies")
+        if not dependencies or not 1 <= depth <= len(pack_dir.parents):
+            errors.append(f"{manifest_path}: missing Typst dependencies")
+        else:
+            root = pack_dir.parents[depth - 1]
+            for name, digest in dependencies.items():
+                source = (root / name).resolve()
+                if not source.is_relative_to(root) or not source.is_file() or _sha256(source) != digest:
+                    errors.append(f"{manifest_path}: changed or missing Typst dependency: {name}")
+        return errors
     render_reports = manifest.get("render_reports", [])
     if not render_reports:
         errors.append(f"{manifest_path}: no render reports are recorded")
@@ -119,7 +154,7 @@ def validate_run(run_dir: Path, result_path: Path) -> dict[str, Any]:
     pack_by_role: dict[str, Path] = {}
     for manifest_path in manifests:
         try:
-            role_id = str(load_json(manifest_path).get("role_id", ""))
+            role_id = str(load_json(manifest_path).get("role_id") or "cv_base")
         except Exception:
             role_id = ""
         if role_id in pack_by_role:

@@ -8,13 +8,17 @@ Keep the role out of Apply. State `Exact posting link: missing - not reviewed` a
 
 Use the current conversation and uploaded CV to make progress. Ask for a prior passport only if the missing history could materially create duplicates or unsafe documents.
 
+## Typst creation or validation fails
+
+Keep the input and editable sources as drafts. Report `PARTIAL` and the specific missing file, font, CLI or failed check. Correct problems in scope and repeat the technical check. Never switch silently to Word or create an intermediate PDF. If files cannot be created, supply the complete reviewed text in chat.
+
 ## DOCX builder fails
 
 Preserve the validated structured input and report `PARTIAL`. In the same response, provide the entire final CV in chat with every section and bullet in ready-to-copy order. If a cover letter was requested and safely available, provide its complete text too. State exactly which Word deliverable or QA step remains unavailable and offer to retry it later. Do not create a misleading `.txt` file, do not call the application pack complete, and do not reduce the fallback to an outline, sample section or promise.
 
 If the host cannot create files at all, use the same full-in-chat fallback immediately after content validation. The user should still receive usable content even though layout, pagination, hyperlinks and rendered-density checks remain pending.
 
-## Rendering unavailable
+## Word rendering unavailable
 
 Run structural DOCX validation and label visual QA pending. The pack is not release-ready until a supported environment renders and inspects it.
 

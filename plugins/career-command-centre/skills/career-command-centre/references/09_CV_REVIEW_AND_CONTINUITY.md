@@ -51,7 +51,7 @@ Update it after confirmed facts or corrections, meaningful preference changes, r
 
 Create and attach an initial Passport after setup whenever file creation is available; do not wait for the user to discover or request it. Offer an updated Passport after meaningful milestones, not after every response. Preserve older source provenance rather than overwriting history.
 
-When a document is revised, keep the earlier entry and mark it `superseded`; do not overwrite history. A ready Word file is `ready`. A complete in-chat fallback or unrendered draft is `partial`, never `ready`.
+When a document is revised, keep the earlier entry and mark it `superseded`; do not overwrite history. A technically validated Typst document with completed editorial review or a visually approved Word file is `ready`. Typst needs no render. A complete in-chat fallback or unvalidated draft is `partial`, never `ready`.
 
 ## Conversation continuity
 

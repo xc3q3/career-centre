@@ -19,9 +19,9 @@ The product should feel like one capable career adviser who remembers the contex
 - Search mode: Focused, maximum five displayed roles.
 - Search budget: maximum four focused queries and twelve candidate postings on the first pass.
 - Employment type: favour permanent unless the user says otherwise.
-- Documents: Word CV plus Word cover letter.
+- Documents: editable Typst CV plus one-page Typst cover letter. Word on request.
 - Geography: current city/country plus same-country remote/hybrid as a starting assumption; no international relocation or work-right assumption.
-- Experienced-candidate CV: two pages, page 1 at least 65% filled and page 2 at least 80% filled; early-career may use one page.
+- Tailored CV target 2–3 pages. CV base unlimited unless the user sets a limit. See the document factory for Word density checks.
 - Application submission: manual.
 - Feedback: natural language.
 - State: retained in the current task and portable Career Passport.
@@ -75,7 +75,7 @@ A normal source CV is not automatically a reference-format file. Activate refere
 
 Do not proactively invite a reference template during ordinary setup. Mention the route only when the user asks about formatting/templates, supplies a file as a visual model, or says the default document format is not working for them.
 
-A request such as “create a CV base” or “use this Word CV as my format” is a Career Centre document route. It does not require a job posting. Keep the experience conversational and do not hand the request off to a generic CV structure: use the evidence-safe base sections and the same Word validation rules as tailored packs.
+A request such as “create a CV base” or “use this Word CV as my format” is a Career Centre document route. It does not require a job posting. Keep the experience conversational and do not hand the request off to a generic CV structure: use the evidence-safe base sections and the same format-specific validation rules as tailored packs.
 
 Reflect the change, update the Career Passport and state its effect. Facts and achievements are evidence, not preferences: changing a CV field that alters a claim requires user confirmation and an evidence-led update. Hiding a phone number is a display preference; changing an employer, role, date, metric or qualification is an evidence correction.
 

@@ -59,7 +59,7 @@ class SchedulePromptTests(unittest.TestCase):
     def test_automatic_pack_mode_still_requires_qa_and_manual_submission(self) -> None:
         data = automated_passport("earlycareer_marketing", timezone="Europe/London", pack_mode="apply_roles")
         prompt = build_schedule_prompt(data)
-        self.assertIn("paired Word CV and cover-letter packs only after all document QA passes", prompt)
+        self.assertIn("paired Typst CV and cover-letter packs (Word on explicit request) only after all document QA passes", prompt)
         self.assertIn("Never auto-submit", prompt)
 
     def test_current_task_schedule_uses_existing_context_and_explicit_plugin(self) -> None:

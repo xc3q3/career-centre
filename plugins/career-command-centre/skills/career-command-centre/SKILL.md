@@ -38,9 +38,9 @@ A stored preference cannot authorise new tasks or external actions. Schedule onl
 - Treat CV claims as candidate-provided evidence, not independently verified facts.
 - Every displayed job-search recommendation needs its exact posting URL, salary band and salary basis; interview-only preparation follows the separate route below.
 - Never auto-submit an application or send an external message.
-- Use Word DOCX for CVs and cover letters. Do not create a PDF unless the user asks.
+- Default to editable Typst for CVs, CV bases and cover letters. Use Word DOCX only on explicit request. Never export a PDF during Typst QA.
 - Default application pack is CV plus cover letter. Create CV-only only after an explicit user instruction.
-- If Word creation is unavailable or fails, give the complete ready-to-copy CV in chat as a last-resort partial result; never leave the user with nothing and never call that substitute a completed Word pack.
+- If the requested format is unavailable or fails, give the complete ready-to-copy CV in chat as a last-resort partial result; never leave the user with nothing and never call that substitute a completed pack.
 - Fail closed: do not call a run successful when a required artifact or validation step is missing.
 - Treat the recurring-search handoff as a required product deliverable. Announce it during readiness, offer it after the first useful search, and recover after the first application pack if it has not been accepted, declined or created. Do not bury it inside role details.
 
@@ -121,11 +121,11 @@ Once the CV and critical decisions are understood, give a short **“Your Career
 - starting geography and known work-rights boundary;
 - search-source mix: employer career sites, authorised recruiters, major job boards and public salary benchmarks relevant to that market, with exact employer/recruiter postings preferred;
 - compensation currency/floor and employment-type preference;
-- CV length and density: experienced candidates default to two pages with page 2 at least 80% filled; early-career candidates may default to one strong page; minimum font 9 pt;
+- CV length and format: target 2–3 pages for a tailored CV, unlimited for a base unless the user specifies a limit, minimum body font 9 pt;
 - section plan: Professional Summary, Role-Match Experience, Professional Experience, Core Skills, Education, and Recognition/Certifications when evidenced, with role-relevant projects, portfolio, languages or publications added only when useful;
-- default pack and control boundary: Word CV plus one-page Word cover letter, with manual application submission.
+- default pack and control boundary: Typst CV plus one-page Typst cover letter, Word on request, with manual application submission.
 
-The seven labels must be `Target`, `Geography`, `Sources`, `Compensation`, `CV`, `Sections`, and `Application pack`. Put work rights inside `Geography` and employment type inside `Compensation`. Do not replace `CV` or `Sections` with a hard-exclusions, work-rights or applications line. The `CV` line must explicitly say `page 2 at least 80% filled` for an experienced candidate. The `Sections` line must name the included sections rather than saying only that the CV is tailored or executive-style. A compact rendering contract is:
+The seven labels must be `Target`, `Geography`, `Sources`, `Compensation`, `CV`, `Sections`, and `Application pack`. Put work rights inside `Geography` and employment type inside `Compensation`. Do not replace `CV` or `Sections` with a hard-exclusions, work-rights or applications line. Apply `page 2 at least 80% filled` only to a two-page Word CV for an experienced candidate. The `Sections` line must name the included sections rather than saying only that the CV is tailored or executive-style. A compact rendering contract is:
 
 Name the recognisable primary boards for the selected market in `Sources` rather than saying only “major boards” (for example, SEEK and LinkedIn in Australia, LinkedIn and Naukri in India, or LinkedIn and Indeed in the United States). Keep employer career sites and exact employer/recruiter postings first, and name salary sources only when they are actually relevant to that market.
 
@@ -133,9 +133,9 @@ Name the recognisable primary boards for the selected market in `Sources` rather
 > - Geography: [locations] · Work rights: [known boundary]
 > - Sources: [employer sites, authorised recruiters, named/relevant major boards and salary sources]
 > - Compensation: [currency and floor] · Employment: [preference]
-> - CV: [one/two-page rule, density rule, 9 pt minimum, selected format]
+> - CV: [applicable page target, 9 pt minimum, selected format]
 > - Sections: [included sections in order]
-> - Application pack: [Word deliverables] · Manual submission
+> - Application pack: [selected deliverables] · Manual submission
 
 Before sending the readiness receipt, silently verify that all seven labels appear once. If one is missing, repair the receipt before responding.
 
@@ -152,7 +152,7 @@ Infer the route from the user's words and attachments:
 - **Start or find roles:** create/update the Career Passport, then search.
 - **CV plus job description/link without interview intent:** assess that role first. Search adjacent roles only if the user asks or clearly wants alternatives.
 - **“Just this role”:** do not broaden the task.
-- **Create or refresh a CV base:** use the person's own CV/evidence only, create a reusable Word CV without requiring a job posting, and treat CV-only as intentional for this route. Use Professional Summary, Career Highlights, Professional Experience, Core Skills, Education, and Recognition/Certifications when evidenced; add projects, portfolio, languages or publications only when useful.
+- **Create or refresh a CV base:** use the person's own CV/evidence only, create a reusable Typst CV by default without requiring a job posting, and treat CV-only as intentional for this route. Use Professional Summary, Career Highlights, Professional Experience, Core Skills, Education, and Recognition/Certifications when evidenced; add projects, portfolio, languages or publications only when useful.
 - **Use a reference CV format:** activate this route only when the user explicitly asks to use a supplied Word CV as the visual model. Do not proactively suggest a reference template during normal setup. Treat the named reference file as visual input only. Continue under Career Centre's evidence, structure, portable-bullet and QA rules even when the host also uses a generic document-creation capability.
 - **Tailor/create application pack:** verify the exact posting and evidence before building.
 - **Application update:** record an immutable lifecycle event, then suggest the next useful action.
@@ -170,7 +170,7 @@ Keep files under a `Career_Command_Centre/` working folder when file access is a
 - `Career_Passport.json` — the portable Career Evidence File and history backup: source CVs, approved evidence, preferences, document-version history, role decisions, outcomes, feedback and user corrections.
 - `Run_Result.json` — machine-readable recommendations and completion state.
 - `Role_Dossiers/` — one dossier per reviewed role.
-- `Application_Packs/<role_id>/` — structured input, DOCX files, change log and QA reports.
+- `Application_Packs/<role_id>/` — structured input, selected document files, change log and QA reports.
 - `Interview_Studio/<role_id>/` — linked preparation plans, session/answer history and readiness reports; preserve the unchanged v4 Passport as candidate-evidence source of truth.
 
 The user should not have to edit these. Create and attach the Career Passport after initial setup when file creation is available, then offer an updated copy after meaningful milestones such as confirmed corrections, changed preferences, reviewed-role batches, application updates or document feedback. Do not offer it after every turn. The plugin or skill ZIP is installed once; never tell the user to upload the plugin ZIP every day. For continuity in a new task, ask for the latest Passport instead.
@@ -249,16 +249,16 @@ Use Maybe for a real strategic stretch, uncertainty that can be resolved, or a c
 
 ## Application packs
 
-Read [document factory](references/05_DOCUMENT_FACTORY.md) before producing a CV or cover letter.
+Read [document factory](references/05_DOCUMENT_FACTORY.md) and [market localisation](references/10_MARKET_LOCALISATION.md) before writing any CV or cover letter. For Typst follow the [project and validation guide](references/18_TYPST.md).
 
-1. Verify the role remains open and exact.
+1. For a tailored application verify the role remains open and exact. For a CV base use `role: null`.
 2. Create a strict application-pack JSON input containing the candidate, role, evidence ledger, document content and change log.
-3. Ensure every substantive content item cites evidence IDs.
+3. Ensure every substantive content item cites evidence IDs. Review the same final text in either format for grammar, spelling, style, role fit, consistent dates and job titles. Apply Germany's conventions when applicable. Put evidenced projects under their employer, omitting unknown project dates.
 4. Run `python scripts/validate_contract.py application-pack <input.json>`.
-5. Run `python scripts/build_application_pack.py --input <input.json> --output-dir <dir>`.
-6. Run `python scripts/review_cv_text.py <cv.docx>` on each generated CV. Use its impact-ranked writing and parseability findings as a human-review aid, not an ATS score; repair high-impact findings or document the evidence-based exception.
-7. Run `python scripts/validate_docx.py <file.docx>` on every generated DOCX. It must reject private-use/Wingdings/Symbol glyphs in visible text **and active numbering definitions**, plus generic cover-letter openings; do not substitute a self-written QA summary for this validator. Generate portable bullets as literal U+2022 in the normal body font, not the built-in `List Bullet` style.
-8. Render and inspect every page when the environment supports rendering. Iterate if crowded, sparse, clipped or misaligned.
+5. Run `python scripts/build_application_pack.py --input <input.json> --output-dir <dir> --project-root <shared-root>`. For requested Word output replace `--project-root <shared-root>` with `--format docx`.
+6. Read `review` in the Typst CV validation report or run `python scripts/review_cv_text.py <cv.docx> --language <code>` for Word. Use the impact-ranked writing and parseability findings as a human-review aid, not an ATS score; repair high-impact findings or document the evidence-based exception.
+7. For Typst check each technical report, including actual pages and text coverage. For Word run `python scripts/validate_docx.py <file.docx>` on every generated DOCX. It must reject private-use/Wingdings/Symbol glyphs in visible text **and active numbering definitions**, plus generic cover-letter openings; do not substitute a self-written QA summary for this validator. Generate portable bullets as literal U+2022 in the normal body font, not the built-in `List Bullet` style.
+8. For Typst leave typography and PDF creation to the user. Assess execution only against technical checks. For Word render and inspect every page before release and correct crowding, clipping or misalignment.
 9. Give every completed CV a transparent **Career Centre CV quality rating out of 10**, with short dimension ratings for evidence safety, role specificity, writing impact and document execution, plus the most important remaining limitation. This is a product QA judgement, not an ATS score or interview prediction. Revise before release when the overall rating is below 8.5/10 unless the ceiling is caused by missing candidate evidence that cannot safely be invented; in that case say so plainly.
 10. Register ready, partial and superseded output versions with their source-document IDs in the Career Passport, then run `python scripts/validate_run.py --run-dir <dir> --result <Run_Result.json>` before reporting success.
 
@@ -266,13 +266,13 @@ Read [document factory](references/05_DOCUMENT_FACTORY.md) before producing a CV
 
 Immediately before sending the first completed application pack, check whether a recurring-search offer was accepted, explicitly declined or created in this conversation. If none of those happened, end the pack response with the same visually separate ChatGPT invitation used by the live-search release gate. This is a required recovery path for a missed or ignored first-search offer. Do not include it after an explicit decline and do not repeat it when a schedule already exists.
 
-For experienced candidates, default to a polished two-page CV with page 2 at least 80% filled and page 1 at least 65% filled. For early-career candidates, a strong one-page CV is acceptable. Preserve the user's existing visual template when it is professional and technically usable; otherwise choose the supplied professional or executive template.
+Only for a two-page Word CV for an experienced candidate, require page 2 at least 80% filled and page 1 at least 65% filled. Preserve the user's existing visual template when it is professional and technically usable; otherwise choose the supplied professional or executive template.
 
 If the user supplies a reference Word CV, use it as the visual model when it opens cleanly and remains readable/ATS-safe. Copy only the visual system—page geometry, font family, hierarchy, colour and spacing where technically safe. Never copy the reference person's content, hidden data, comments, tracked changes or evidence. If the reference format cannot meet minimum font, page-density, openability or accessibility checks, explain the specific compromise and use the closest safe formatting.
 
 A normal uploaded current CV is career evidence and may supply its own usable formatting base, but it is not a separate `reference CV`. Enter reference-format mode or describe a document as a reference format only when the user explicitly says that file should be the visual model. Never infer reference-format mode merely because a CV was attached, and never invite a reference file during ordinary setup unless the user asks about templates or formatting.
 
-The cover letter must be a persuasive one-page letter with a natural reason the role matters, a role-specific thesis, evidence-backed proof, a practical early contribution and a confident close. Do not open with “I am applying” or paraphrase the job description. During visual review, zoom enough to inspect glyphs; a square or hollow-box bullet is a failed render, not a stylistic bullet.
+The cover letter must be a persuasive one-page letter with a natural reason the role matters, a role-specific thesis, evidence-backed proof, a practical early contribution and a confident close. Do not open with “I am applying” or paraphrase the job description. During Word visual review, zoom enough to inspect glyphs; a square or hollow-box bullet is a failed render, not a stylistic bullet.
 
 ## CV bases and reference-format documents
 
