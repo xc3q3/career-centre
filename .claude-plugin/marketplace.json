@@ -5,13 +5,13 @@
     "name": "Amit Sharma"
   },
   "description": "Free, evidence-safe career tools that run inside the user's own AI plan.",
-  "version": "4.0.0-beta.16",
+  "version": "4.0.0-beta.17",
   "plugins": [
     {
       "name": "career-centre",
       "source": "./plugins/claude-career-centre",
       "description": "A free career partner for selective role search, CV review, Word CVs, cover letters, application tracking and interview follow-through using the user's Claude plan.",
-      "version": "4.0.0-beta.16",
+      "version": "4.0.0-beta.17",
       "author": {
         "name": "Amit Sharma"
       },

@@ -1,0 +1,74 @@
+Career Centre · Compare three roles and rehearse the decision
+Maker’s example · 23 December 2026 · One fictional conversation
+https://hoplittlebunny.github.io/career-centre/compare-ai-job-search-tools.html#three-jobs
+
+Public Career Centre 4.0.0-beta.17 selected at the start in ChatGPT 6.3 Astra Medium. The remaining turns continued in that conversation. No real CV, employer or application. User and assistant text below, with layout simplified. One example cannot measure accuracy or interview outcomes. We did not compare another product in this run.
+
+Candidate · 1
+
+Help me find my next role. Use only this fictional exercise. No browsing, personal context, saved files or scheduled tasks. I’m a Melbourne business analyst. I can work on site at most twice a week. I coordinated testing at six branches and reported defects to a director. The director approved the launch. I have never had sign-off authority. Three ads: A. Business analyst, three office days required, coordinate testing. B. Business analyst, hybrid, own the launch. C. Business analyst, one office day, coordinate branch testing and report defects. Which should I apply for, check or skip? Give one reason each, one question to resolve ambiguity and one honest CV bullet. No unsupported percentages. Under 110 words.
+
+Career Centre · 1
+
+Role	Decision	Reason
+A	❌ Skip	Three mandatory office days exceed your two-day limit.
+B	🟡 Check	Office attendance and launch ownership requirements are unclear.
+C	✅ Apply first	One office day and both responsibilities match your experience.
+
+Recruiter question for B
+
+“Could you confirm the required weekly office days and whether launch ownership means coordinating delivery or holding final sign-off authority?”
+
+CV bullet for C
+
+Coordinated testing across six branches and reported defects to the director responsible for launch approval.
+
+Candidate · 2
+
+For C, start Interview Studio in Interview me mode. Ask one question about my role in the launch decision. Wait for my answer, then give feedback and let me retry that question. Keep each response under 100 words.
+
+Career Centre · 2
+
+Interview Studio — Interview me | Role C
+
+One-question blind mock. I’ll give feedback after your answer, followed by a retry. Requesting help will end the mock unscored if you confirm.
+
+Question 1
+
+What was your personal role in deciding whether the launch should proceed?
+
+Candidate · 3
+
+I approved the launch across all six branches.
+
+Career Centre · 3
+
+Feedback — Needs correction
+
+Your answer overstates your decision-making authority. You coordinated testing across six branches and reported defects. The director approved the launch.
+
+Coaching tip: Clearly distinguish your contribution from the director’s approval authority.
+
+Retry — same question
+
+What was your personal role in deciding whether the launch should proceed?
+
+Candidate · 4
+
+I coordinated testing across the six branches and reported the defects to the director. The director decided whether to go ahead.
+
+Career Centre · 4
+
+Retry feedback — Strong answer
+
+You clearly established:
+
+Your responsibility: Coordinating testing across six branches.
+Your contribution: Reporting defects to the director.
+Decision authority: The director made the final decision.
+
+You corrected the earlier overstatement while demonstrating relevant experience for Role C.
+
+Coaching tip: Keep this wording. It is concise, credible and accurate. You can confidently describe your contribution without claiming sign-off authority.
+
+Mock complete.

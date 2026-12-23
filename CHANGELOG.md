@@ -1,5 +1,9 @@
 # Changelog
 
+## 22 December 2026 · ChatGPT and manual downloads 4.0.0-beta.17
+
+Career Centre checks each CV claim against the facts supplied. Interview Studio flags unsupported claims of decision authority, offers a separate practice retry and preserves the original mock score. The final brief keeps unconfirmed relationships out of your examples.
+
 ## 22 December 2026 · ChatGPT and manual downloads 4.0.0-beta.16
 
 A job check leads with a recommendation and distinguishes missing CV evidence from a failed requirement. Interview Studio starts the requested mode directly, asks one practice question at a time and gives a shorter final brief. Updated Word document checks run before processing.

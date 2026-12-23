@@ -15,7 +15,7 @@ Share one CV or several role-specific versions, set the preferences that matter,
 
 ## Current downloads
 
-ChatGPT and Claude downloads include Interview Studio in [4.0.0-beta.16](install.html).
+ChatGPT and Claude downloads include Interview Studio in [4.0.0-beta.17](install.html).
 
 ## Earlier beta.4 testing
 

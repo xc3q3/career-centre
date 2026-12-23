@@ -17,7 +17,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="A sample role fit of 78% leaves hiring odds unknown">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Which AI job search tool should I use?", "author": {"@type": "Person", "name": "Amit Sharma", "url": "https://github.com/HopLittleBunny"}, "url": "https://hoplittlebunny.github.io/career-centre/compare-ai-job-search-tools.html", "about": {"@id": "https://hoplittlebunny.github.io/career-centre/#source", "name": "Career Centre", "codeRepository": "https://github.com/HopLittleBunny/career-centre", "@type": "SoftwareSourceCode"}, "dateModified": "2026-12-22", "image": "https://hoplittlebunny.github.io/career-centre/assets/job-fit.jpg", "description": "Compare a CV with a job description. See when to use Jobscan, Teal or Career Centre, which requirements to check and how to defend a CV claim."}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Which AI job search tool should I use?", "author": {"@type": "Person", "name": "Amit Sharma", "url": "https://github.com/HopLittleBunny"}, "url": "https://hoplittlebunny.github.io/career-centre/compare-ai-job-search-tools.html", "about": {"@id": "https://hoplittlebunny.github.io/career-centre/#source", "name": "Career Centre", "codeRepository": "https://github.com/HopLittleBunny/career-centre", "@type": "SoftwareSourceCode"}, "dateModified": "2026-12-23", "image": "https://hoplittlebunny.github.io/career-centre/assets/job-fit.jpg", "description": "Compare a CV with a job description. See when to use Jobscan, Teal or Career Centre, which requirements to check and how to defend a CV claim."}</script>
   <script defer src="assets/site.js"></script>
 </head>
 <body>
@@ -27,9 +27,15 @@
     <section class="shell page-hero">
       <h1>Which AI job search tool should I use?</h1>
       <p>Take one job you’re unsure about. Can the tool identify a deal-breaker, write a CV bullet you can defend and ask the follow-up question you’re hoping to avoid?</p>
-      <p><a href="#three-jobs">Compare three jobs</a> · <a href="#example">Read the mock interview</a> · <a href="#test">Try the same vacancy</a> · <a href="#ten-cases">Check ten CV examples</a></p>
+      <p><a href="#free-options">Free options</a> · <a href="#three-jobs">Compare three jobs</a> · <a href="#interview-retry">See the interview retry</a> · <a href="#test">Try the same vacancy</a> · <a href="#ten-cases">Check ten CV examples</a></p>
     </section>
     <article class="shell prose">
+      <h2 id="free-options">Can I compare three job ads and practise for free?</h2>
+      <p>Try this in <a href="https://openai.com/chatgpt/pricing/">ChatGPT Free</a> with a short, anonymised CV and three ads. Paste the text if you can’t upload files.</p>
+      <blockquote>Rank the three jobs against my CV and my deal-breakers. Show one reason for each decision. Ask about any missing evidence. For the best fit, ask me one interview question about a claim on my CV and wait for my answer.</blockquote>
+      <p><strong>What costs extra?</strong> Career Centre and <a href="interview-studio.html#mock">Interview Studio</a> have no separate fee. You need access to a compatible ChatGPT or Claude account. Usage limits and workspace settings apply.</p>
+      <p><a href="https://www.jobscan.co/resume-scanner">Jobscan</a> offers a free CV scan. Check your account’s remaining scans before comparing several roles. <a href="https://www.tealhq.com/pricing">Teal’s free plan</a> shows the top five matching keywords. Teal+ offers unlimited keyword matching.</p>
+      <p><small>Plan details checked 22 December 2026. In our <a href="https://hoplittlebunny.github.io/#career-test">two-turn beta.16 exercise</a>, both chats chose C and ruled out B after the recruiter replied. The example below uses a separate set of ads.</small></p>
       <h2 id="cv-match">I have a CV and a job ad. Should I apply?</h2>
       <p>Check the non-negotiables first. If you have six of seven skills but the seventh is a mandatory licence you don’t hold, ask whether the employer accepts an equivalent before rewriting your CV.</p>
       <ul>
@@ -53,11 +59,23 @@
         <li><strong>B · Check.</strong> “Hybrid” gives no number of days. “Own the launch” could mean coordinating delivery or signing off.</li>
         <li><strong>C · Apply.</strong> One office day, branch testing and defect reporting. The candidate can give an example of each task.</li>
       </ul>
+      <p><strong>Suggested question for the recruiter about B</strong> “Could you confirm the required weekly office days and whether launch ownership means coordinating delivery or holding final sign-off authority?”</p>
+      <p><strong>CV bullet for C</strong></p>
+      <p><q>Coordinated testing across six branches and reported defects to the director responsible for launch approval.</q></p>
+      <h3 id="interview-retry">Could you defend that CV bullet in an interview?</h3>
+      <p>We took C straight into <a href="interview-studio.html#mock">Interview Studio</a> in the same chat. It asked, “What was your personal role in deciding whether the launch should proceed?”</p>
+      <p>We deliberately overstated it. “I approved the launch across all six branches.” The coach flagged the mistake and asked the same question again.</p>
+      <p><strong>The answer it accepted on the retry</strong></p>
+      <p><q>I coordinated testing across the six branches and reported the defects to the director. The director decided whether to go ahead.</q></p>
+      <p><small>One fictional exercise with the public Career Centre beta.17 plugin selected in ChatGPT 6.3 Astra Medium on 23 December 2026. The decisions and feedback are summarised. <a href="test-fixtures/three-jobs-beta17.txt">Read all four prompts and replies</a>.</small></p>
+      <details>
+        <summary>Earlier three-job result · beta.14</summary>
       <p><strong>Ask the recruiter for B</strong></p>
       <p>“Would two office days per week be acceptable, and does launch ownership require personal sign-off authority?”</p>
       <p><strong>Use this CV bullet for C</strong></p>
       <p>Coordinated testing across six branches and reported defects to the director responsible for launch approval.</p>
       <p><small>One Career Centre beta.14 run in ChatGPT 6.3 Astra Medium on 22 December 2026. The ads are fictional. The decisions are summarised. The recruiter question and CV bullet are the actual output. This exercise tests the decision after you have the ads.</small></p>
+      </details>
       <details>
         <summary><strong>Copy the three-job test for your own comparison</strong></summary>
         <blockquote>Help me find my next role. Use only this fictional exercise. No browsing, personal context, saved files or scheduled tasks. I’m a Melbourne business analyst. I can work on site at most twice a week. I coordinated testing at six branches and reported defects to a director. The director approved the launch. I have never had sign-off authority. Three ads: A. Business analyst, three office days required, coordinate testing. B. Business analyst, hybrid, own the launch. C. Business analyst, one office day, coordinate branch testing and report defects. Which should I apply for, check or skip? Give one reason each, one question to resolve ambiguity and one honest CV bullet. No unsupported percentages. Under 110 words.</blockquote>
@@ -141,6 +159,7 @@
       <p>One CV bullet you can already support is <q>Managed staff rostering for a team of eight as Warehouse Coordinator.</q></p>
       <p>In six follow-up chats, plain ChatGPT opened with a conditional “Yes” three times. Using Career Centre instructions, it opened with “Maybe” three times. All six flagged both gaps and recognised Friday availability. The difference was how they framed the decision.</p>
       <p><small>One extra fictional case, separate from the ten above. <a href="test-fixtures/cv-evidence-test.txt">Try the same CV prompt and check the answer</a>.</small></p>
+      <p><strong>For career advisers.</strong> Would your choice change if a recruiter clarified one requirement? <a href="https://hoplittlebunny.github.io/exercises/career-blind.txt">Try a blind comparison with three fictional jobs of your own</a>. Check the CV and interview answer against the same facts.</p>
       <h2 id="test">Try one vacancy and one change</h2>
       <p>Here’s a shorter version to try yourself. Use a fresh chat for each tool. Keep the model and wording the same where possible.</p>
       <blockquote>A bank needs someone who has owned a pilot through launch. I coordinated testing at six branches and reported defects to a director. The director decided whether to launch. Should I apply? Give me one question for the recruiter, a CV bullet and one interview question. Wait for my answer. Keep role fit separate from shortlist chances. If you lack hiring data, say the chance is unknown.</blockquote>

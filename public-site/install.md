@@ -28,7 +28,7 @@ If Plugins is unavailable, try ChatGPT on the web. Your plan, region or organisa
 5. Start a normal chat and say **Help me find my next role.** Claude should invoke Career Centre naturally; if it does not, type **/career-centre** once.
 6. Share your CV when asked. If you use different CVs for different role directions, share the key versions together.
 
-The Claude plugin ZIP and ChatGPT skill ZIP are both version 4.0.0-beta.16 and include Interview Studio.
+The Claude plugin ZIP and ChatGPT skill ZIP are both version 4.0.0-beta.17 and include Interview Studio.
 
 ## Directory installation
 

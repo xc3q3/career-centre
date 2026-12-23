@@ -34,6 +34,8 @@ For each selected criterion record its ID/name, anchor, rating, brief reason and
 
 Use these evidence states in human-readable records: **rated**, **not assessed**, **skipped**, **unusable transcript**, or **partial evidence**. Use the installed serializer's exact enums in machine files. Missing evidence, a microphone problem and declining a question never become zero. A fully submitted weak answer can receive 1 or 2 when its actual content supports that judgement. An answer that is still in progress cannot.
 
+For a standalone question solely about who did what, select ownership accuracy before asking. Apply the anchors above to the candidate’s own action and decision rights. A complete answer consisting only of a contradicted claim to another person’s decision earns 1/5. Do not dilute it with fluency points. If the speaker is correcting the record, clarify before rating. Preserve any already frozen assessment rubric and keep unscored practice unscored.
+
 Keep claim integrity separate from style. If an answer introduces a material new metric or conflicts with the CV, flag it for confirmation and retain the original wording. Do not call the person dishonest, infer deception from delivery, or reward an unsupported claim because it sounds impressive.
 
 ## Dimension selection

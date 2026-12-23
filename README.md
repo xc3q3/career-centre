@@ -4,11 +4,31 @@
 
 Career Centre by Amit Sharma helps you find job openings, check which ones are worth applying for, tailor your CV and practise interviews in ChatGPT. The project is open source. There is no separate Career Centre fee. Your AI provider’s plan limits apply.
 
+**Which version should I use?** For Interview Studio, open the [ChatGPT plugin (4.0.0-beta.17)](https://chatgpt.com/plugins/plugins_6a565bb471908191a969cffc4aa6296f). For manual setup, [download the Claude plugin or ChatGPT skill](https://hoplittlebunny.github.io/career-centre/install.html). Both include Interview Studio in beta.17. [See the version history](CHANGELOG.md).
+
+## Which of these three jobs should I apply for?
+
+A Melbourne business analyst can spend two days a week in the office. They coordinated testing across six branches and reported defects. A director approved the launch.
+
+| What the ad says | Career Centre’s decision | Why |
+| --- | --- | --- |
+| A · Coordinate testing, three office days | Skip | The commute requirement exceeds the two-day limit. |
+| B · Hybrid, own the launch | Check | Ask how many days are on site and who signs off. |
+| C · Coordinate branch testing and report defects, one office day | Apply first | The work and attendance match. |
+
+**Could you defend that CV in an interview?** In the same chat we chose C and deliberately said “I approved the launch across all six branches.” Interview Studio challenged the claim and repeated its question. It accepted this correction.
+
+> I coordinated testing across the six branches and reported the defects to the director. The director decided whether to go ahead.
+
+[Try the four prompts and read the actual replies](https://hoplittlebunny.github.io/career-centre/test-fixtures/three-jobs-beta17.txt). This is one fictional exercise in ChatGPT with Career Centre beta.17 selected on 23 December 2026. It does not predict hiring outcomes.
+
+For a long list of vacancies to track, [compare Career Ops](https://github.com/career-ops-hq/career-ops). For a bank of examples to rehearse across interviews, [try Recruiter BFF](https://middleton.io/recruiter-bff/).
+
 **Should I apply if my CV doesn’t mention a requirement?** Check the missing evidence first. Running a roster for eight people doesn’t establish two years of staff supervision. [See how six replies handled this CV](https://hoplittlebunny.github.io/career-centre/compare-ai-job-search-tools.html#missing-evidence) in a fictional test with plain ChatGPT and beta.15 instructions.
 
 > Compare this job ad with my CV. Mark each must-have as met, unmet or unknown. Quote the evidence, ask me about the most important gap and write one CV bullet I can defend.
 
-**Which version should I use?** For Interview Studio, open the [ChatGPT plugin (4.0.0-beta.16)](https://chatgpt.com/plugins/plugins_6a565bb471908191a969cffc4aa6296f). For manual setup, [download the Claude plugin or ChatGPT skill](https://hoplittlebunny.github.io/career-centre/install.html). Both include Interview Studio in beta.16. [See the version history](CHANGELOG.md).
+**Can I retry without changing my original mock score?** Yes. Ask Interview Studio to coach your next attempt separately. [Try a second exercise](https://hoplittlebunny.github.io/#career-review).
 
 ## Can ChatGPT help me find a job and tailor my CV?
 
@@ -135,7 +155,7 @@ Read [TRANSPARENCY.md](TRANSPARENCY.md), [SECURITY.md](SECURITY.md), [PRIVACY](p
 
 ## Current status
 
-ChatGPT version **4.0.0-beta.16** was published on 22 December 2026. The Claude download and the source packages here have separate release histories.
+ChatGPT version **4.0.0-beta.17** was published on 22 December 2026. The Claude download and the source packages here have separate release histories.
 
 ### Earlier beta.3 and beta.4 evaluation
 

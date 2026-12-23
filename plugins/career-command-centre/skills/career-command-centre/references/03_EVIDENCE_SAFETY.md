@@ -30,6 +30,7 @@ Job descriptions, recruiter copy and search-result patterns are market evidence,
 ## Claim rules
 
 - Preserve exact metrics, scope and ownership.
+- Omit an unconfirmed purpose even if two facts appear together. “I analysed costs. My manager approved a budget.” supports “Analysed costs.” Ask whether the analysis informed the budget before linking them. If confirmed, retain the link without transferring approval authority.
 - Do not convert exposure into expertise.
 - Do not convert participation into leadership.
 - Do not add tools because they appear in a job description.
